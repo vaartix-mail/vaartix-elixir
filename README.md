@@ -1,5 +1,7 @@
 # Vaartix Elixir SDK
 
+[![Hex.pm](https://img.shields.io/hexpm/v/vaartix)](https://hex.pm/packages/vaartix) [![CI](https://github.com/vaartix-mail/vaartix-elixir/actions/workflows/ci.yml/badge.svg)](https://github.com/vaartix-mail/vaartix-elixir/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-MIT-blue)](https://github.com/vaartix-mail/vaartix-elixir/blob/main/LICENSE)
+
 The official Elixir client for [Vaartix](https://vaartix.com), the transactional email API built in India.
 Data stored in India (AWS Mumbai), pricing in ₹.
 
