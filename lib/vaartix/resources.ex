@@ -11,11 +11,48 @@ defmodule Vaartix.Emails do
   @doc "One email with its events. Needs a full-access key."
   def get(client, id), do: Client.request(client, :get, "/emails/#{Client.esc(id)}")
 
-  @doc "Recent emails, newest first. Options: `:limit` (1–100), `:before` (an email ID). Needs a full-access key."
+  @list_params [
+    limit: "limit",
+    before: "before",
+    status: "status",
+    search: "search",
+    days: "days",
+    api_key_id: "apiKeyId",
+    tag: "tag",
+    domain_id: "domainId",
+    since: "since",
+    until: "until"
+  ]
+
+  @doc """
+  Recent emails, newest first: `{:ok, %{"data" => [...], "hasMore" => bool}}`. Needs a full-access key.
+
+  Options, all optional and combinable:
+
+    * `:limit` - 1–100
+    * `:before` - an email ID: to page, pass the last email's ID with the same filters
+    * `:status` - e.g. `"delivered"`
+    * `:search` - search text
+    * `:days` - only the last this many days
+    * `:api_key_id` - only emails sent with this API key
+    * `:tag` - `"name"` matches any value, `"name:value"` matches exactly (only the first colon splits)
+    * `:domain_id` - a sending domain ID
+    * `:since` / `:until` - `"YYYY-MM-DD"` (00:00 UTC), an ISO 8601 time with `Z` or `±HH:MM`, a `Date`,
+      or a `DateTime` (sent in UTC). `:since` is inclusive, `:until` exclusive.
+  """
   def list(client, opts \\ []) do
-    query = opts |> Keyword.take([:limit, :before]) |> URI.encode_query()
+    query =
+      for {key, name} <- @list_params, (value = opts[key]) != nil do
+        {name, list_value(value)}
+      end
+      |> URI.encode_query()
+
     Client.request(client, :get, if(query == "", do: "/emails", else: "/emails?" <> query))
   end
+
+  defp list_value(%DateTime{} = time), do: time |> DateTime.shift_zone!("Etc/UTC") |> DateTime.to_iso8601()
+  defp list_value(%Date{} = date), do: Date.to_iso8601(date)
+  defp list_value(value), do: value
 
   @doc "Cancel a scheduled email before it is sent. Needs a full-access key."
   def cancel(client, id), do: Client.request(client, :post, "/emails/#{Client.esc(id)}/cancel")
