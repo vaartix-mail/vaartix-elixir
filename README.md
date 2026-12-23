@@ -7,7 +7,7 @@ Data stored in India (AWS Mumbai), pricing in ₹.
 
 ```elixir
 def deps do
-  [{:vaartix, "~> 0.1"}]
+  [{:vaartix, "~> 0.2"}]
 end
 ```
 
