@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
+
+- `Vaartix.Emails.list/2`: filter the email list by `:tag` (`"name"` or `"name:value"`), `:domain_id`, and
+  `:since` / `:until` (a date, an ISO 8601 time with a zone, a `Date` or a `DateTime`), plus the existing API
+  filters `:status`, `:search`, `:days` and `:api_key_id`.
 
 ## 0.1.0
 

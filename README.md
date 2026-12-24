@@ -7,7 +7,7 @@ Data stored in India (AWS Mumbai), pricing in ₹.
 
 ```elixir
 def deps do
-  [{:vaartix, "~> 0.1"}]
+  [{:vaartix, "~> 0.2"}]
 end
 ```
 
@@ -54,6 +54,17 @@ Needs a full-access key.
 Vaartix.Emails.get(client, "em_...")          # content, status and events
 Vaartix.Emails.list(client, limit: 50)
 Vaartix.Emails.cancel(client, "em_...")       # a scheduled email
+```
+
+Filter the list by tag (`"name"` or `"name:value"`), sending domain, date range, status, search text, days or
+API key. Filters combine; to page, pass the last email's ID as `before:` with the same filters. `:since` and
+`:until` take `"YYYY-MM-DD"` (00:00 UTC), an ISO 8601 time with `Z` or `±HH:MM`, a `Date`, or a `DateTime`
+(sent in UTC).
+
+```elixir
+filters = [tag: "type:receipt", since: ~D[2026-12-01], until: DateTime.utc_now()]
+{:ok, %{"data" => emails}} = Vaartix.Emails.list(client, filters)
+{:ok, next} = Vaartix.Emails.list(client, [before: List.last(emails)["id"]] ++ filters)
 ```
 
 ## Webhooks

@@ -88,6 +88,67 @@ defmodule VaartixTest do
     assert {req.method, req.request_path} == {"POST", "/emails/em_3/cancel"}
   end
 
+  test "list with filters" do
+    c = client(200, ~s({"data":[{"id":"em_2","tags":[{"name":"plan","value":"pro max"}]}],"hasMore":false}))
+
+    assert {:ok, %{"data" => [%{"id" => "em_2"}], "hasMore" => false}} =
+             Vaartix.Emails.list(c,
+               limit: 20,
+               before: "em_9",
+               status: "delivered",
+               search: "order 12",
+               days: 7,
+               api_key_id: "key_1",
+               tag: "plan:pro max",
+               domain_id: "dom_1",
+               since: "2026-12-01",
+               until: "2026-12-08T10:00:00+05:30"
+             )
+
+    {req, _} = last_request()
+    assert {req.method, req.request_path} == {"GET", "/emails"}
+
+    assert req.query_string ==
+             "limit=20&before=em_9&status=delivered&search=order+12&days=7&apiKeyId=key_1" <>
+               "&tag=plan%3Apro+max&domainId=dom_1&since=2026-12-01&until=2026-12-08T10%3A00%3A00%2B05%3A30"
+
+    assert Plug.Conn.Query.decode(req.query_string)["tag"] == "plan:pro max"
+
+    Vaartix.Emails.list(c, tag: "welcome", before: "em_5")
+    {req, _} = last_request()
+    assert req.query_string == "before=em_5&tag=welcome"
+
+    Vaartix.Emails.list(c,
+      since: ~D[2026-12-01],
+      until: DateTime.new!(~D[2026-12-08], ~T[05:00:00.000], "Etc/UTC")
+    )
+
+    {req, _} = last_request()
+    assert req.query_string == "since=2026-12-01&until=2026-12-08T05%3A00%3A00.000Z"
+
+    ist = %DateTime{
+      year: 2026,
+      month: 12,
+      day: 8,
+      hour: 10,
+      minute: 30,
+      second: 0,
+      microsecond: {0, 0},
+      time_zone: "Asia/Kolkata",
+      zone_abbr: "IST",
+      utc_offset: 19_800,
+      std_offset: 0
+    }
+
+    Vaartix.Emails.list(c, until: ist)
+    {req, _} = last_request()
+    assert req.query_string == "until=2026-12-08T05%3A00%3A00Z"
+
+    Vaartix.Emails.list(c, since: nil)
+    {req, _} = last_request()
+    assert req.query_string == ""
+  end
+
   test "batch and domains" do
     c = client(200, ~s({"data":[{"id":"em_a"},{"id":"em_b"}]}))
 
